@@ -1,0 +1,21 @@
+Legitamte URLS
+https://www.google.com
+https://www.microsoft.com
+https://www.apple.com
+https://www.wikipedia.org
+https://www.github.com
+https://www.python.org
+https://www.amazon.com
+https://www.linkedin.com
+
+
+
+Phishing URLS
+http://secure-account-verification-example.com/login
+http://paypal-security-check-example.com/verify
+http://bank-account-confirm-example.com/login
+http://microsoft-account-alert-example.com/verify
+http://secure-login-update-example.com/account
+http://free-prize-winner-example.com/claim
+http://account-password-reset-example.com/login
+http://verify-payment-information-example.com/update

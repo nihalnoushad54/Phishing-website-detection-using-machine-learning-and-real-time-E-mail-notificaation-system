@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Phishing URL Detection</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
+            min-height: 100vh;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #062f32,
+                    #0b4f52,
+                    #082f35
+                );
+
+            color: white;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            padding: 30px;
+        }
+
+        .container {
+
+            width: 100%;
+
+            max-width: 1100px;
+        }
+
+        .header {
+
+            text-align: center;
+
+            margin-bottom: 35px;
+        }
+
+        .header h1 {
+
+            font-size: 42px;
+
+            letter-spacing: 2px;
+
+            margin-bottom: 10px;
+        }
+
+        .header p {
+
+            color: #b8d6d8;
+
+            font-size: 16px;
+        }
+
+        .card {
+
+            background:
+                rgba(
+                    255,
+                    255,
+                    255,
+                    0.08
+                );
+
+            border:
+                1px solid
+                rgba(
+                    255,
+                    255,
+                    255,
+                    0.15
+                );
+
+            border-radius: 22px;
+
+            padding: 35px;
+
+            backdrop-filter: blur(15px);
+
+            box-shadow:
+                0 20px 60px
+                rgba(
+                    0,
+                    0,
+                    0,
+                    0.3
+                );
+        }
+
+        .input-section {
+
+            display: flex;
+
+            gap: 15px;
+
+            margin-bottom: 30px;
+        }
+
+        .input-section input {
+
+            flex: 1;
+
+            padding:
+                17px 20px;
+
+            border: none;
+
+            outline: none;
+
+            border-radius: 12px;
+
+            font-size: 16px;
+
+            background: #f4fafa;
+
+            color: #123;
+        }
+
+        .input-section button {
+
+            padding:
+                17px 30px;
+
+            border: none;
+
+            border-radius: 12px;
+
+            background: #20c997;
+
+            color: white;
+
+            font-size: 16px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+        .input-section button:hover {
+
+            background: #18b387;
+
+            transform:
+                translateY(-2px);
+        }
+
+        .input-section button:disabled {
+
+            opacity: 0.6;
+
+            cursor: wait;
+
+            transform: none;
+        }
+
+        .result {
+
+            margin-top: 20px;
+
+            padding: 30px;
+
+            border-radius: 18px;
+
+            text-align: center;
+        }
+
+        .result.phishing {
+
+            background:
+                rgba(
+                    220,
+                    53,
+                    69,
+                    0.15
+                );
+
+            border:
+                1px solid
+                rgba(
+                    255,
+                    80,
+                    95,
+                    0.4
+                );
+        }
+
+        .result.legitimate {
+
+            background:
+                rgba(
+                    32,
+                    201,
+                    151,
+                    0.15
+                );
+
+            border:
+                1px solid
+                rgba(
+                    32,
+                    201,
+                    151,
+                    0.4
+                );
+        }
+
+        .result h2 {
+
+            font-size: 32px;
+
+            margin-bottom: 15px;
+        }
+
+        .result p {
+
+            color: #d5e8e9;
+
+            font-size: 17px;
+
+            margin: 8px 0;
+        }
+
+        .url-box {
+
+            margin: 20px 0;
+
+            padding: 15px;
+
+            background:
+                rgba(
+                    0,
+                    0,
+                    0,
+                    0.2
+                );
+
+            border-radius: 10px;
+
+            word-break: break-all;
+
+            color: #dceeee;
+        }
+
+        .confidence {
+
+            margin-top: 25px;
+        }
+
+        .confidence-title {
+
+            display: flex;
+
+            justify-content:
+                space-between;
+
+            margin-bottom: 10px;
+
+            font-size: 15px;
+        }
+
+        .progress {
+
+            width: 100%;
+
+            height: 12px;
+
+            background:
+                rgba(
+                    255,
+                    255,
+                    255,
+                    0.15
+                );
+
+            border-radius: 20px;
+
+            overflow: hidden;
+        }
+
+        .progress-bar {
+
+            height: 100%;
+
+            border-radius: 20px;
+
+            transition:
+                width 0.5s ease;
+
+            background: #20c997;
+        }
+
+        .phishing
+        .progress-bar {
+
+            background: #ff5264;
+        }
+
+        .error {
+
+            margin-top: 20px;
+
+            padding: 15px;
+
+            border-radius: 10px;
+
+            background:
+                rgba(
+                    220,
+                    53,
+                    69,
+                    0.2
+                );
+
+            border:
+                1px solid
+                rgba(
+                    255,
+                    80,
+                    95,
+                    0.4
+                );
+
+            color: #ffb3ba;
+
+            text-align: center;
+        }
+
+        .info {
+
+            margin-top: 30px;
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(
+                    3,
+                    1fr
+                );
+
+            gap: 15px;
+        }
+
+        .info-box {
+
+            padding: 20px;
+
+            text-align: center;
+
+            border-radius: 15px;
+
+            background:
+                rgba(
+                    255,
+                    255,
+                    255,
+                    0.06
+                );
+        }
+
+        .info-box h3 {
+
+            font-size: 15px;
+
+            margin-bottom: 8px;
+
+            color: #a9ced0;
+        }
+
+        .info-box p {
+
+            font-size: 14px;
+
+            color: white;
+        }
+
+        .footer {
+
+            text-align: center;
+
+            margin-top: 25px;
+
+            color: #9bbfc1;
+
+            font-size: 13px;
+        }
+
+        @media (max-width: 700px) {
+
+            body {
+
+                padding: 15px;
+            }
+
+            .header h1 {
+
+                font-size: 30px;
+            }
+
+            .card {
+
+                padding: 20px;
+            }
+
+            .input-section {
+
+                flex-direction: column;
+            }
+
+            .input-section button {
+
+                width: 100%;
+            }
+
+            .info {
+
+                grid-template-columns: 1fr;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <h1>
+            PHISHING URL DETECTION
+        </h1>
+
+        <p>
+            Detect potentially malicious websites
+            using machine learning
+        </p>
+
+    </div>
+
+
+    <!-- MAIN CARD -->
+
+    <div class="card">
+
+
+        <!-- URL FORM -->
+
+        <form
+            method="POST"
+            id="urlForm"
+        >
+
+            <div class="input-section">
+
+                <input
+                    type="text"
+                    name="url"
+                    id="urlInput"
+                    placeholder="Enter website URL..."
+                    value="{{ url }}"
+                    autocomplete="off"
+                    required
+                >
+
+                <button
+                    type="submit"
+                    id="checkButton"
+                >
+                    Check URL
+                </button>
+
+            </div>
+
+        </form>
+
+
+        <!-- ERROR -->
+
+        {% if error %}
+
+        <div class="error">
+
+            {{ error }}
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- RESULT -->
+
+        {% if result %}
+
+
+            {% if result.type == "phishing" %}
+
+            <!-- PHISHING -->
+
+            <div class="result phishing">
+
+                <h2>
+                    PHISHING DETECTED
+                </h2>
+
+                <p>
+                    This website has been classified
+                    as potentially phishing.
+                </p>
+
+                <div class="url-box">
+
+                    {{ url }}
+
+                </div>
+
+                <div class="confidence">
+
+                    <div class="confidence-title">
+
+                        <span>
+                            Detection Confidence
+                        </span>
+
+                        <strong>
+                            {{ "%.2f"|format(result.confidence) }}%
+                        </strong>
+
+                    </div>
+
+                    <div class="progress">
+
+                        <div
+                            class="progress-bar"
+                            style="
+                                width:
+                                {{ result.confidence }}%;
+                            "
+                        ></div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            {% elif result.type == "legitimate" %}
+
+            <!-- LEGITIMATE -->
+
+            <div class="result legitimate">
+
+                <h2>
+                    LEGITIMATE
+                </h2>
+
+                <p>
+                    This website has been classified
+                    as legitimate by the model.
+                </p>
+
+                <div class="url-box">
+
+                    {{ url }}
+
+                </div>
+
+                <div class="confidence">
+
+                    <div class="confidence-title">
+
+                        <span>
+                            Confidence
+                        </span>
+
+                        <strong>
+                            {{ "%.2f"|format(result.confidence) }}%
+                        </strong>
+
+                    </div>
+
+                    <div class="progress">
+
+                        <div
+                            class="progress-bar"
+                            style="
+                                width:
+                                {{ result.confidence }}%;
+                            "
+                        ></div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endif %}
+
+        {% endif %}
+
+
+        <!-- INFORMATION -->
+
+        <div class="info">
+
+            <div class="info-box">
+
+                <h3>
+                    MODEL
+                </h3>
+
+                <p>
+                    Gradient Boosting
+                </p>
+
+            </div>
+
+
+            <div class="info-box">
+
+                <h3>
+                    FEATURES
+                </h3>
+
+                <p>
+                    30 URL Features
+                </p>
+
+            </div>
+
+
+            <div class="info-box">
+
+                <h3>
+                    STATUS
+                </h3>
+
+                <p>
+                    System Online
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <div class="footer">
+
+        Phishing URL Detection System
+        · Machine Learning
+
+    </div>
+
+
+</div>
+
+
+<script>
+
+    const form =
+        document.getElementById(
+            "urlForm"
+        );
+
+    const button =
+        document.getElementById(
+            "checkButton"
+        );
+
+    form.addEventListener(
+        "submit",
+        function () {
+
+            button.disabled = true;
+
+            button.textContent =
+                "Checking...";
+
+        }
+    );
+
+</script>
+
+</body>
+
+</html>
+
